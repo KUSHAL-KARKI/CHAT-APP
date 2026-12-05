@@ -1,30 +1,51 @@
 import { Server } from "socket.io";
 import http from "http";
 import express from "express";
+import jwt from "jsonwebtoken";
+import * as cookie from "cookie";
 
 const app = express();
 const server = http.createServer(app);
+
 const io = new Server(server, {
   cors: {
     origin: ["http://localhost:5173"],
     methods: ["GET", "POST"],
+    credentials: true, // required so the browser sends the jwt cookie
   },
 });
-export const getReceiverSocketId= (receiverId)=>{
-    return userSocketMap[receiverId];
-}
 
-const userSocketMap = {};
+// userId -> number of open connections (tabs)
+const onlineCounts = new Map();
+
+// Authenticate every socket using the jwt cookie
+io.use((socket, next) => {
+  try {
+    const cookies = cookie.parse(socket.handshake.headers.cookie || "");
+    if (!cookies.jwt) return next(new Error("Unauthorized"));
+
+    const decoded = jwt.verify(cookies.jwt, process.env.JWT_SECRET);
+    socket.userId = decoded.userId; // trusted id, comes from the token
+    next();
+  } catch (err) {
+    next(new Error("Unauthorized"));
+  }
+});
+
 io.on("connection", (socket) => {
-  console.log("a user is connected", socket.id);
-  const userId = socket.handshake.query.userId;
-  if (userId !== "undefined") userSocketMap[userId] = socket.id;
-  console.log("userSocketMap:", userSocketMap);
-  io.emit("getOnlineUsers", Object.keys(userSocketMap));
+  const userId = socket.userId;
+
+  // Every tab of this user joins a room named after the user id
+  socket.join(userId);
+
+  onlineCounts.set(userId, (onlineCounts.get(userId) || 0) + 1);
+  io.emit("getOnlineUsers", [...onlineCounts.keys()]);
 
   socket.on("disconnect", () => {
-    delete userSocketMap[userId];
-    io.emit("getOnlineUsers", Object.keys(userSocketMap));
+    const count = (onlineCounts.get(userId) || 1) - 1;
+    if (count <= 0) onlineCounts.delete(userId);
+    else onlineCounts.set(userId, count);
+    io.emit("getOnlineUsers", [...onlineCounts.keys()]);
   });
 });
 

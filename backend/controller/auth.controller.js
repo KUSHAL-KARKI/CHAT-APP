@@ -52,8 +52,11 @@ export const login = async (req, res) => {
   try {
     const { username, password } = req.body;
     const user = await User.findOne({ username });
-    const isPasswordCorrect = await bcrypt.compare(password, user?.password);
-    if (!user || !isPasswordCorrect) {
+    if (!user) {
+      return res.status(400).json({ error: "Username or Password Incorrect" });
+    }
+    const isPasswordCorrect = await bcrypt.compare(password, user.password);
+    if (!isPasswordCorrect) {
       return res.status(400).json({ error: "Username or Password Incorrect" });
     }
     generateTokenAndSetCookie(user._id, res);
@@ -63,7 +66,7 @@ export const login = async (req, res) => {
       username: user.username,
       profilePic: user.profilePic,
       loggedIn: true,
-        message: "login success",
+      message: "login success",
     });
   } catch (error) {
     console.log("error in signup", error.message);

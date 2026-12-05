@@ -6,7 +6,7 @@ import userRoutes from "./routes/user.routes.js";
 import mongoose from "mongoose";
 import cookieParser from "cookie-parser";
 import cors from "cors";
-import { app,server } from "./socket/socket.js";
+import { app, server } from "./socket/socket.js";
 
 dotenv.config();
 const PORT = process.env.PORT;
@@ -18,8 +18,7 @@ const connectToMongoDB = async () => {
     console.log("Error in connecting to mongodb");
   }
 };
-
-app.use(cors());
+app.use(cors({ origin: "http://localhost:5173", credentials: true }));
 app.use(express.json());
 app.use(cookieParser());
 
@@ -30,5 +29,4 @@ app.use("/api/users", userRoutes);
 server.listen(PORT, () => {
   connectToMongoDB();
   console.log(`server is running in port ${PORT}`);
-  
 });
