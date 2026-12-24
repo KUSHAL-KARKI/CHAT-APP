@@ -2,7 +2,7 @@ import { Server } from "socket.io";
 import http from "http";
 import express from "express";
 import jwt from "jsonwebtoken";
-import * as cookie from "cookie";
+import { parseCookie } from "cookie";
 
 const app = express();
 const server = http.createServer(app);
@@ -22,19 +22,25 @@ const onlineCounts = new Map();
 // Authenticate every socket using the jwt cookie
 io.use((socket, next) => {
   try {
-    const cookies = cookie.parse(socket.handshake.headers.cookie || "");
-    if (!cookies.jwt) return next(new Error("Unauthorized"));
-
+    const cookies = parseCookie(socket.handshake.headers.cookie || "");
+    if (!cookies.jwt) {
+      console.log(
+        "socket auth: no jwt cookie. Cookie header present:",
+        !!header,
+      );
+      return next(new Error("Unauthorized"));
+    }
     const decoded = jwt.verify(cookies.jwt, process.env.JWT_SECRET);
-    socket.userId = decoded.userId; // trusted id, comes from the token
+    socket.userId = decoded.userId;
     next();
   } catch (err) {
+    console.log("socket auth failed:", err.message);
     next(new Error("Unauthorized"));
   }
 });
-
 io.on("connection", (socket) => {
   const userId = socket.userId;
+  console.log("socket connected:", userId);
 
   // Every tab of this user joins a room named after the user id
   socket.join(userId);

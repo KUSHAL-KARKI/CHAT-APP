@@ -16,8 +16,8 @@ const Message = ({ message }) => {
   return (
     <div className={`chat ${chatClassName}`}>
       <div className="chat-image avatar">
-        <div className="w-10 rounded-full">
-          <Avatar src={user} alt="" />
+        <div className="chat-image avatar">
+          <Avatar user={user} size="w-10 h-10" textSize="text-base" />
         </div>
       </div>
       <div
