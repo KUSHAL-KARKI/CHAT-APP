@@ -1,6 +1,6 @@
-import React from "react";
 import useConversation from "../../store/useConversation";
 import { useSocketContext } from "../../context/SocketContext";
+import Avatar from "../Avatar";
 
 const Conversation = ({ conversation }) => {
   const { selectedConversation, setSelectedConversation } = useConversation();
@@ -17,7 +17,7 @@ const Conversation = ({ conversation }) => {
       >
         <div className={`avatar ${isOnline ? "online" : ""}`}>
           <div className="w-12 rounded-full">
-            <img src={conversation.profilePic} alt="user avatar" />
+            <Avatar user={conversation} />
           </div>
         </div>
         <div className="flex flex-col flex-1">

@@ -1,4 +1,3 @@
-import React from "react";
 import Conversation from "../sidebar/Conversation";
 import useGetConversations from "../../hooks/useGetConversations";
 
