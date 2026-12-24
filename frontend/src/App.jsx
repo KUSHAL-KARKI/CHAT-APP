@@ -1,4 +1,3 @@
-import React from "react";
 import Home from "./pages/Home";
 import { Navigate, Route, Routes } from "react-router-dom";
 import Signup from "./pages/Signup";

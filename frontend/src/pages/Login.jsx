@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import useLogin from "../hooks/useLogin.js";
 const Login = () => {
@@ -50,7 +50,7 @@ const Login = () => {
             to="/signup"
             className="text-sm hover:underline hover:text-blue-600 mt-2 inline-block"
           >
-            Don't have an account
+            Don&apos;t have an account
           </Link>
           <div>
             <button className="btn btn-block btn-sm mt-2" disabled={loading}>

@@ -1,10 +1,27 @@
+import mongoose from "mongoose";
+import User from "../model/user.model.js";
 import Conversation from "../model/conversation.model.js";
 import Message from "../model/message.model.js";
 import { io } from "../socket/socket.js";
 export const sendMessage = async (req, res) => {
   try {
-    const { message } = req.body;
+    const { message } = req.body || {};
     const { id: receiverId } = req.params;
+
+    if (typeof message !== "string" || !message.trim()) {
+      return res.status(400).json({ error: "Message can't be empty" });
+    }
+    const trimmedMessage = message.trim();
+    if (trimmedMessage.length > 2000) {
+      return res.status(400).json({ error: "Message is too long" });
+    }
+    if (!mongoose.isValidObjectId(receiverId)) {
+      return res.status(400).json({ error: "Invalid user id" });
+    }
+    if (!(await User.exists({ _id: receiverId }))) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
     const senderId = req.user._id;
 
     let conversation = await Conversation.findOne({
@@ -18,7 +35,7 @@ export const sendMessage = async (req, res) => {
     const newMessage = new Message({
       senderId,
       receiverId,
-      message,
+      message: trimmedMessage,
     });
     if (newMessage) {
       conversation.messages.push(newMessage._id);
@@ -36,6 +53,10 @@ export const sendMessage = async (req, res) => {
 export const getMessage = async (req, res) => {
   try {
     const { id: userToChatId } = req.params;
+    if (!mongoose.isValidObjectId(userToChatId)) {
+      return res.status(400).json({ error: "Invalid user id" });
+    }
+
     const senderId = req.user._id;
     const conversation = await Conversation.findOne({
       participants: { $all: [senderId, userToChatId] },

@@ -1,4 +1,3 @@
-import React from 'react'
 import Conversations from "./Conversations"
 import SearchInput from "./SearchInput"
 import LogoutButton from './LogoutButton'
