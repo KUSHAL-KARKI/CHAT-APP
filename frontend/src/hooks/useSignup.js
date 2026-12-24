@@ -43,8 +43,6 @@ const useSignup = () => {
 
       const data = await res.json();
       toast.success("Signup successful!");
-      //local Storage
-      localStorage.setItem("chat-user", JSON.stringify(data));
       //context
       setAuthUser(data);
     } catch (error) {
