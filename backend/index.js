@@ -10,7 +10,7 @@ import { app, server } from "./socket/socket.js";
 import path from "path";
 import { fileURLToPath } from "url";
 
-const PORT = process.env.PORT || 4000;
+const PORT = process.env.PORT || 3000;
 const CLIENT_URL = process.env.CLIENT_URL || "http://localhost:5173";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
