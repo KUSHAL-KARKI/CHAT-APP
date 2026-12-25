@@ -40,7 +40,7 @@ jobs:
       - name: Syntax check every file
         run: find . -name "*.js" -not -path "./node_modules/*" -print0 | xargs -0 -n1 node --check
 
-    docker:
+  docker:
     name: Docker stack smoke test
     needs: [frontend, backend]
     runs-on: ubuntu-latest
