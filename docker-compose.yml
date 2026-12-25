@@ -20,9 +20,14 @@ services:
       MONGODB_URI: mongodb://mongo:27017/chatapp
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
       CLIENT_URL: http://localhost:3000
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
     depends_on:
       mongo:
         condition: service_healthy
-
 volumes:
   mongo-data:
